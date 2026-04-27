@@ -10,12 +10,7 @@
     <div class="chartMenu">
       <p>Chart JS Showcase</p>
       <p>
-        <a
-          href="index.html"
-          style="color: rgba(75, 192, 192, 1); text-decoration: none"
-        >
-          Home
-        </a>
+        <a href="index.html">Home</a>
       </p>
     </div>
     <div class="chartCard">
@@ -28,17 +23,28 @@
 
     <script>
       const data = {
-        labels: ["Red", "Blue", "Yellow", "Green", "Purple", "Orange"],
+        labels: [
+          "Red",
+          "Blue",
+          "Yellow",
+          "Green",
+          "Purple",
+          "Orange",
+          "Black",
+          "White",
+        ],
         datasets: [
           {
-            label: "# of Votes",
+            label: "Chart JS Waterfall",
             data: [
               [12, 19],
+              [19, 3],
               [3, 5],
               [5, 2],
               [2, 3],
-              [3, 10],
-              [7, 4],
+              [3, 9],
+              [9, 15],
+              [15, 10],
             ],
             backgroundColor: barBackgroundColorCode(),
             borderColor: barColorCode(),
@@ -46,6 +52,32 @@
             borderSkipped: false,
           },
         ],
+      };
+
+      const waterfallLines = {
+        id: "waterfall",
+        beforeDraw(chart, args, options) {
+          const {
+            ctx,
+            config,
+            scales: { x, y },
+          } = chart;
+
+          ctx.save();
+          ctx.strokeStyle = options.lineColor;
+          for (
+            let i = 0;
+            i < config._config.data.datasets[0].data.length - 1;
+            i++
+          ) {
+            ctx.strokeRect(
+              x.getPixelForValue(i),
+              y.getPixelForValue(config._config.data.datasets[0].data[i][1]),
+              x.getPixelForValue(0.5),
+              0,
+            );
+          }
+        },
       };
 
       const config = {
@@ -58,6 +90,7 @@
             },
           },
         },
+        plugins: [waterfallLines],
       };
 
       const myChart = new Chart(document.getElementById("myChart"), config);
