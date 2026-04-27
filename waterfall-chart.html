@@ -20,6 +20,12 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js"
+      integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
 
     <script>
       const data = {
@@ -35,7 +41,7 @@
         ],
         datasets: [
           {
-            label: "Chart JS Waterfall",
+            label: "# of Votes",
             data: [
               [12, 19],
               [19, 3],
@@ -65,6 +71,7 @@
 
           ctx.save();
           ctx.strokeStyle = options.lineColor;
+          ctx.setLineDash([options.lineStyle1, options.lineStyle2]);
           for (
             let i = 0;
             i < config._config.data.datasets[0].data.length - 1;
@@ -84,13 +91,31 @@
         type: "bar",
         data: data,
         options: {
+          plugins: {
+            waterfall: {
+              lineColor: "black",
+              lineStyle1: 5,
+              lineStyle2: 5,
+            },
+            datalabels: {
+              formatter: (value) => {
+                console.log(value);
+                const votes = value[1] - value[0];
+                const netVotes = Math.abs(votes);
+                return `Votes: ${netVotes}`;
+              },
+            },
+            tooltip: {
+              enabled: false,
+            },
+          },
           scales: {
             y: {
               beginAtZero: true,
             },
           },
         },
-        plugins: [waterfallLines],
+        plugins: [waterfallLines, ChartDataLabels],
       };
 
       const myChart = new Chart(document.getElementById("myChart"), config);
