@@ -63,15 +63,8 @@
               [3, 10],
               [7, 4],
             ],
-            backgroundColor: barColorCode(),
-            borderColor: [
-              "rgba(255, 99, 132, 1)",
-              "rgba(54, 162, 235, 1)",
-              "rgba(255, 206, 86, 1)",
-              "rgba(75, 192, 192, 1)",
-              "rgba(153, 102, 255, 1)",
-              "rgba(255, 159, 64, 1)",
-            ],
+            backgroundColor: barBackgroundColorCode(),
+            borderColor: barColorCode(),
             borderWidth: 1,
             borderSkipped: false,
           },
@@ -101,6 +94,31 @@
             start <= end
               ? "rgba(75, 192, 192, 0.2)"
               : "rgba(255, 99, 132, 0.2)";
+          return barColor;
+        };
+      }
+
+      function barBackgroundColor() {
+        return (ctx) => {
+          const start = ctx.parsed._custom.start;
+          const end = ctx.parsed._custom.end;
+
+          let barColor =
+            start <= end ? "rgba(75, 192, 192, 1)" : "rgba(255, 99, 132, 1)";
+          return barColor;
+        };
+      }
+
+      function barBackgroundColorCode() {
+        return (ctx) => {
+          const start = ctx.parsed._custom.start;
+          const end = ctx.parsed._custom.end;
+          let barColor =
+            start <= end
+              ? "rgba(75, 192, 192, 0.2)"
+              : start > end
+                ? "rgba(255, 99, 132, 0.2)"
+                : "rgba(0, 0, 0, 0.2)";
           return barColor;
         };
       }
