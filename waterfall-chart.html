@@ -87,25 +87,21 @@
 
       function barColorCode() {
         return (ctx) => {
-          const start = ctx.parsed._custom.start;
-          const end = ctx.parsed._custom.end;
-
-          let barColor =
-            start <= end
-              ? "rgba(75, 192, 192, 0.2)"
-              : "rgba(255, 99, 132, 0.2)";
-          return barColor;
-        };
-      }
-
-      function barBackgroundColor() {
-        return (ctx) => {
-          const start = ctx.parsed._custom.start;
-          const end = ctx.parsed._custom.end;
-
-          let barColor =
-            start <= end ? "rgba(75, 192, 192, 1)" : "rgba(255, 99, 132, 1)";
-          return barColor;
+          console.log(ctx);
+          if (
+            ctx.dataIndex !== 0 ||
+            ctx.dataIndex !== data.datasets[0].data.length - 1
+          ) {
+            const start = ctx.parsed._custom.start;
+            const end = ctx.parsed._custom.end;
+            let barColor =
+              start <= end
+                ? "rgba(75, 192, 192, 1)"
+                : start > end
+                  ? "rgba(255, 99, 132, 1)"
+                  : "black";
+            return barColor;
+          }
         };
       }
 
@@ -119,6 +115,14 @@
               : start > end
                 ? "rgba(255, 99, 132, 0.2)"
                 : "rgba(0, 0, 0, 0.2)";
+
+          if (
+            ctx.dataIndex === 0 ||
+            ctx.dataIndex === ctx.chart.config.data.datasets[0].data.length - 1
+          ) {
+            barColor = "rgba(0, 0, 0, 0.2)";
+          }
+
           return barColor;
         };
       }
