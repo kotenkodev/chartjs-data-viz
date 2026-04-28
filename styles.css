@@ -156,3 +156,65 @@ body {
     padding: 24px 16px;
   }
 }
+
+/* Button Styling */
+.btn-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  justify-content: center;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+button:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.btn-danger {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.btn-danger:hover {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.btn-success {
+  color: #16a34a;
+  border-color: #bbf7d0;
+}
+
+.btn-success:hover {
+  background-color: #f0fdf4;
+  border-color: #86efac;
+}
+
+.btn-warning {
+  color: #d97706;
+  border-color: #fde68a;
+}
+
+.btn-warning:hover {
+  background-color: #fffbeb;
+  border-color: #fcd34d;
+}

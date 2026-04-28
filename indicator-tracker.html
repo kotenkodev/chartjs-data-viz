@@ -9,13 +9,24 @@
   <body>
     <div class="chartMenu">
       <p>Chart JS</p>
+      <p>
+        <a href="index.html">Home</a>
+      </p>
     </div>
     <div class="chartCard">
       <div class="chartBox">
         <canvas id="myChart"></canvas>
-        <button onclick="addValue(this)" value="20">Danger Zone</button>
-        <button onclick="addValue(this)" value="7">Success Zone</button>
-        <button onclick="addValue(this)" value="1">Reset Zone</button>
+        <div class="btn-group">
+          <button class="btn-danger" onclick="addValue(this)" value="20">
+            Danger Zone
+          </button>
+          <button class="btn-success" onclick="addValue(this)" value="7">
+            Success Zone
+          </button>
+          <button class="btn-warning" onclick="addValue(this)" value="1">
+            Reset Zone
+          </button>
+        </div>
       </div>
       <div class="chartBox">
         <p>Status: <span id="status">...</span></p>
