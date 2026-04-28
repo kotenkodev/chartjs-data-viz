@@ -120,7 +120,6 @@
       }
 
       function addValue(element) {
-        console.log(element.value);
         myChart.data.datasets[0].data.push(element.value);
         myChart.data.labels.push("New Value");
         myChart.update();
