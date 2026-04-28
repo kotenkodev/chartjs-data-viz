@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two Label Scale Chart</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="chartMenu">
+      <p>Chart JS</p>
+      <p
+        id="chartVersion"
+        style="text-align: center; margin-top: 8px; color: #666"
+      ></p>
+      <p>
+        <a href="index.html">Home</a>
+      </p>
+    </div>
+    <div class="chartCard">
+      <div class="chartBox">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script>
+      const data = {
+        labels: [
+          "2026-01-01",
+          "2026-01-21",
+          "2026-03-12",
+          "2026-03-29",
+          "2026-05-01",
+          "2026-05-11",
+          "2026-06-09",
+          "2026-06-27",
+          "2026-09-01",
+          "2026-10-01",
+          "2026-11-01",
+          "2026-12-01",
+        ],
+        datasets: [
+          {
+            label: "# of Votes",
+            data: [12, 15, 3, 6, 9, 3, 7, 8, 10, 11, 5, 4],
+            backgroundColor: [
+              "rgba(255, 99, 132, 0.2)",
+              "rgba(54, 162, 235, 0.2)",
+              "rgba(255, 206, 86, 0.2)",
+              "rgba(75, 192, 192, 0.2)",
+              "rgba(153, 102, 255, 0.2)",
+              "rgba(255, 159, 64, 0.2)",
+              "rgba(255, 99, 132, 0.2)",
+              "rgba(54, 162, 235, 0.2)",
+              "rgba(255, 206, 86, 0.2)",
+              "rgba(75, 192, 192, 0.2)",
+              "rgba(153, 102, 255, 0.2)",
+              "rgba(255, 159, 64, 0.2)",
+            ],
+            borderColor: [
+              "rgba(255, 99, 132, 1)",
+              "rgba(54, 162, 235, 1)",
+              "rgba(255, 206, 86, 1)",
+              "rgba(75, 192, 192, 1)",
+              "rgba(153, 102, 255, 1)",
+              "rgba(255, 159, 64, 1)",
+              "rgba(255, 99, 132, 1)",
+              "rgba(54, 162, 235, 1)",
+              "rgba(255, 206, 86, 1)",
+              "rgba(75, 192, 192, 1)",
+              "rgba(153, 102, 255, 1)",
+              "rgba(255, 159, 64, 1)",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      };
+
+      const config = {
+        type: "bar",
+        data: data,
+        options: {
+          scales: {
+            x: {
+              type: "time",
+              time: {
+                unit: "month",
+                displayFormats: {
+                  month: "MMM",
+                },
+              },
+
+              ticks: {
+                maxRotation: 0,
+                autoSkip: true,
+                maxTicksLimit: 12,
+                font: {
+                  weight: "bold",
+                },
+                showLabelBackdrop: false,
+              },
+              border: {
+                width: 3,
+              },
+              grid: {
+                display: false,
+              },
+            },
+            x2: {
+              type: "time",
+              time: {
+                unit: "day",
+                displayFormats: {
+                  day: "dd",
+                },
+              },
+              ticks: {
+                maxRotation: 0,
+                autoSkip: false,
+                showLabelBackdrop: true,
+                backdropColor: (color) => {
+                  const date = new Date(color.tick.value);
+                  const dayOfWeek = date.getDay();
+                  const isSunday = dayOfWeek === 0;
+                  const isSaturday = dayOfWeek === 6;
+
+                  if (isSunday === true || isSaturday === true) {
+                    return "#eee";
+                  } else {
+                    return "transparent";
+                  }
+                },
+              },
+              border: {
+                display: false,
+              },
+              grid: {
+                display: false,
+              },
+            },
+            y: {
+              beginAtZero: true,
+            },
+          },
+        },
+      };
+
+      const myChart = new Chart(document.getElementById("myChart"), config);
+
+      const chartVersion = document.getElementById("chartVersion");
+      chartVersion.innerText = Chart.version;
+    </script>
+  </body>
+</html>
