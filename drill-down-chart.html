@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chart.js snippet</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="chartMenu">
+      <p>Chart JS</p>
+    </div>
+    <div class="chartCard">
+      <div class="chartBox">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="browser-data.js"></script>
+    <script>
+      const data = {
+        datasets: [
+          {
+            label: "Browser Data Market Share",
+            data: browserData,
+            backgroundColor: [
+              browserData[0].color,
+              browserData[1].color,
+              browserData[2].color,
+            ],
+            borderColor: [
+              browserData[0].color,
+              browserData[1].color,
+              browserData[2].color,
+            ],
+            borderWidth: 1,
+          },
+        ],
+      };
+
+      const config = {
+        type: "bar",
+        data: data,
+        options: {
+          onHover: (event, chartElement) => {
+            event.native.target.style.cursor = chartElement[0]
+              ? "pointer"
+              : "default";
+          },
+          parsing: {
+            xAxisKey: "browser",
+            yAxisKey: "marketshare",
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        },
+      };
+
+      const ctx = document.getElementById("myChart");
+      const myChart = new Chart(document.getElementById("myChart"), config);
+
+      function clickHandler(click) {
+        const bar = myChart.getElementsAtEventForMode(
+          click,
+          "nearest",
+          { intersect: true },
+          true,
+        );
+        if (bar[0]) {
+          changeChart(bar[0].index);
+        }
+      }
+
+      function changeChart(browser) {
+        console.log(browser + "grabbed from the ClickHandler");
+        myChart.config.options.parsing.xAxisKey = "versionData.version";
+        myChart.config.options.parsing.yAxisKey = "versionData.users";
+
+        const vColor = [];
+        const vUsers = [];
+        const vLabel = browserData[browser].versionData.map((labels) => {
+          vUsers.push(labels.users);
+          vColor.push(browserData[browser].color);
+          return labels.version;
+        });
+
+        myChart.config.data.datasets[0].backgroundColor = vColor;
+        myChart.config.data.datasets[0].borderColor = vColor;
+        myChart.config.data.datasets[0].data = vUsers;
+        myChart.config.data.datasets[0].label =
+          browserData[browser].browser + " Version Data Market Share";
+        myChart.config.data.labels = vLabel;
+
+        myChart.update();
+      }
+
+      ctx.onclick = clickHandler;
+    </script>
+  </body>
+</html>
