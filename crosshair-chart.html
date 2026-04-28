@@ -20,10 +20,18 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 
     <script>
       const data = {
-        labels: ["Red", "Blue", "Yellow", "Green", "Purple", "Orange"],
+        labels: [
+          new Date("2022-06-01").setHours(0, 0, 0, 0),
+          new Date("2022-06-02").setHours(0, 0, 0, 0),
+          new Date("2022-06-03").setHours(0, 0, 0, 0),
+          new Date("2022-06-04").setHours(0, 0, 0, 0),
+          new Date("2022-06-05").setHours(0, 0, 0, 0),
+          new Date("2022-06-06").setHours(0, 0, 0, 0),
+        ],
         datasets: [
           {
             label: "# of Votes",
@@ -54,12 +62,23 @@
         type: "line",
         data: data,
         options: {
+          layout: {
+            padding: {
+              left: 12,
+            },
+          },
           plugins: {
             tooltip: {
               enabled: false,
             },
           },
           scales: {
+            x: {
+              type: "time",
+              time: {
+                unit: "day",
+              },
+            },
             y: {
               beginAtZero: true,
             },
@@ -77,12 +96,12 @@
 
         const {
           ctx,
+          data,
           chartArea: { top, left, bottom, right, width, height },
           scales: { x, y },
         } = chart;
 
-        ctx.strokeStyle = "rgba(0, 0, 0, 1)";
-        ctx.lineWidth = 2;
+        ctx.save();
 
         if (xCoor < left || xCoor > right || yCoor < top || yCoor > bottom) {
           return;
@@ -90,14 +109,64 @@
 
         function lines(xStart, yStart, xEnd, yEnd) {
           ctx.beginPath();
+          ctx.strokeStyle = "rgba(0, 0, 0, 1)";
+          ctx.lineWidth = 2;
           ctx.moveTo(xStart, yStart);
           ctx.lineTo(xEnd, yEnd);
+          ctx.setLineDash([6, 6]);
           ctx.stroke();
           ctx.closePath();
+          ctx.setLineDash([]);
+          ctx.restore();
         }
 
         lines(left, yCoor, right, yCoor);
         lines(xCoor, top, xCoor, bottom);
+
+        const labelHeight = 24;
+        ctx.fillStyle = "rgba(102, 102, 102, 1)";
+        ctx.fillRect(0, yCoor - labelHeight / 2, left, labelHeight);
+        ctx.restore();
+
+        const yText = y.getValueForPixel(yCoor).toFixed(2);
+        ctx.font = "bold 12px sanf-serif";
+        ctx.fillStyle = "white";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(yText, left / 2, yCoor);
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(102, 102, 102, 1)";
+        ctx.fillRect(xCoor - labelHeight / 2, bottom, labelHeight, labelHeight);
+        ctx.restore();
+
+        const xText = new Date(x.getValueForPixel(xCoor)).toLocaleString(
+          "en-US",
+          {
+            day: "numeric",
+            month: "long",
+          },
+        );
+        const xTextWidth = ctx.measureText(xText).width;
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(102, 102, 102, 1)";
+        ctx.fillRect(
+          xCoor - xTextWidth / 2 - 6,
+          bottom,
+          xTextWidth + 12,
+          labelHeight,
+        );
+        ctx.font = "bold 12px sanf-serif";
+        ctx.fillStyle = "white";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          xText,
+          xCoor - labelHeight / 2 + labelHeight / 2,
+          bottom + labelHeight / 2,
+        );
+        ctx.restore();
       }
 
       myChart.canvas.addEventListener("mousemove", (e) => {
