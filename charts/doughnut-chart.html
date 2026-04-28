@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Chart.js snippet</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Doughnut Chart</title>
+    <link rel="stylesheet" href="../styles.css" />
   </head>
   <body>
     <div class="chartMenu">
       <p>Chart JS</p>
       <p>
-        <a href="index.html">Home</a>
+        <a href="../index.html">Home</a>
       </p>
     </div>
     <div class="chartCard">
@@ -45,20 +45,54 @@
               "rgba(255, 159, 64, 1)",
             ],
             borderWidth: 1,
+            cutout: "90%",
           },
         ],
       };
 
+      const hoverLabels = {
+        id: "hoverLabels",
+        afterDatasetsDraw(chart, args, options) {
+          const {
+            ctx,
+            chartArea: { top, bottom, left, right, width, height },
+          } = chart;
+          ctx.save();
+
+          if (chart._active[0]) {
+            const textLabel = chart.config.data.labels[chart._active[0].index];
+            const dataLabel =
+              chart.config.data.datasets[chart._active[0].datasetIndex].data[
+                chart._active[0].index
+              ];
+            const color =
+              chart.config.data.datasets[chart._active[0].datasetIndex]
+                .borderColor[chart._active[0].index];
+
+            ctx.font = "bolder 60px Arial";
+            ctx.fillStyle = color;
+            ctx.textAlign = "center";
+            ctx.fillText(
+              `${textLabel}: $${dataLabel}`,
+              width / 2,
+              height / 2 + 25,
+            );
+          }
+          ctx.restore();
+        },
+      };
+
       const config = {
-        type: "bar",
+        type: "doughnut",
         data: data,
         options: {
-          scales: {
-            y: {
-              beginAtZero: true,
+          plugins: {
+            legend: {
+              display: false,
             },
           },
         },
+        plugins: [hoverLabels],
       };
 
       const myChart = new Chart(document.getElementById("myChart"), config);

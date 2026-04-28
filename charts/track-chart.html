@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Doughnut Chart</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Track Chart</title>
+    <link rel="stylesheet" href="../styles.css" />
   </head>
   <body>
     <div class="chartMenu">
       <p>Chart JS</p>
       <p>
-        <a href="index.html">Home</a>
+        <a href="../index.html">Home</a>
       </p>
     </div>
     <div class="chartCard">
@@ -45,54 +45,53 @@
               "rgba(255, 159, 64, 1)",
             ],
             borderWidth: 1,
-            cutout: "90%",
+            barPercentage: 0.7,
+            categoryPercentage: 0.7,
           },
         ],
       };
 
-      const hoverLabels = {
-        id: "hoverLabels",
-        afterDatasetsDraw(chart, args, options) {
+      const verticalBackground = {
+        id: "verticalBackground",
+        beforeDatasetsDraw(chart, args, plugins) {
           const {
+            data,
             ctx,
             chartArea: { top, bottom, left, right, width, height },
+            scales: { x, y },
           } = chart;
+          const barPercentage = data.datasets[0].barPercentage || 0.9;
+          const categoryPercentage = data.datasets[0].categoryPercentage || 0.8;
+
+          const displayDataPoints = y.max - y.min + 1 || data.labels.length;
+
+          const barWidth =
+            (height / displayDataPoints) * barPercentage * categoryPercentage;
           ctx.save();
-
-          if (chart._active[0]) {
-            const textLabel = chart.config.data.labels[chart._active[0].index];
-            const dataLabel =
-              chart.config.data.datasets[chart._active[0].datasetIndex].data[
-                chart._active[0].index
-              ];
-            const color =
-              chart.config.data.datasets[chart._active[0].datasetIndex]
-                .borderColor[chart._active[0].index];
-
-            ctx.font = "bolder 60px Arial";
-            ctx.fillStyle = color;
-            ctx.textAlign = "center";
-            ctx.fillText(
-              `${textLabel}: $${dataLabel}`,
-              width / 2,
-              height / 2 + 25,
-            );
+          ctx.fillStyle = plugins.barBackground || "lightgray";
+          for (let i = y.min; i <= y.max; i++) {
+            const yCoor = y.getPixelForValue(i);
+            ctx.fillRect(left, yCoor - barWidth / 2, width, barWidth);
           }
           ctx.restore();
         },
       };
 
       const config = {
-        type: "doughnut",
+        type: "bar",
         data: data,
         options: {
-          plugins: {
-            legend: {
-              display: false,
+          indexAxis: "y",
+          scales: {
+            y: {
+              beginAtZero: true,
             },
           },
+          plugins: {
+            verticalBackground: {},
+          },
         },
-        plugins: [hoverLabels],
+        plugins: [verticalBackground],
       };
 
       const myChart = new Chart(document.getElementById("myChart"), config);

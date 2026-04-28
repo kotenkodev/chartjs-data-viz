@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Track Chart</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Doughnut Slice Chart</title>
+    <link rel="stylesheet" href="../styles.css" />
   </head>
   <body>
     <div class="chartMenu">
       <p>Chart JS</p>
       <p>
-        <a href="index.html">Home</a>
+        <a href="../index.html">Home</a>
       </p>
     </div>
     <div class="chartCard">
@@ -27,7 +27,7 @@
         datasets: [
           {
             label: "# of Votes",
-            data: [12, 19, 3, 5, 2, 3],
+            data: [12, 15, 3, 6, 9, 12],
             backgroundColor: [
               "rgba(255, 99, 132, 0.2)",
               "rgba(54, 162, 235, 0.2)",
@@ -45,53 +45,63 @@
               "rgba(255, 159, 64, 1)",
             ],
             borderWidth: 1,
-            barPercentage: 0.7,
-            categoryPercentage: 0.7,
           },
         ],
       };
 
-      const verticalBackground = {
-        id: "verticalBackground",
-        beforeDatasetsDraw(chart, args, plugins) {
+      const sliceThickness = {
+        id: "sliceThickness",
+        beforeDraw(chart, plugins) {
           const {
-            data,
             ctx,
+            data,
             chartArea: { top, bottom, left, right, width, height },
-            scales: { x, y },
           } = chart;
-          const barPercentage = data.datasets[0].barPercentage || 0.9;
-          const categoryPercentage = data.datasets[0].categoryPercentage || 0.8;
 
-          const displayDataPoints = y.max - y.min + 1 || data.labels.length;
-
-          const barWidth =
-            (height / displayDataPoints) * barPercentage * categoryPercentage;
           ctx.save();
-          ctx.fillStyle = plugins.barBackground || "lightgray";
-          for (let i = y.min; i <= y.max; i++) {
-            const yCoor = y.getPixelForValue(i);
-            ctx.fillRect(left, yCoor - barWidth / 2, width, barWidth);
-          }
-          ctx.restore();
+
+          data.datasets[0].data.forEach((thickness, index) => {
+            chart.getDatasetMeta(0).data[index].innerRadius = width / 3.5;
+            chart.getDatasetMeta(0).data[index].outerRadius =
+              width / 2.5 + thickness * 2;
+          });
+        },
+      };
+
+      const textLabel = {
+        id: "textLabel",
+        afterDatasetsDraw(chart, args, plugins) {
+          const {
+            ctx,
+            data,
+            chartArea: { top, bottom, left, right, width, height },
+          } = chart;
+
+          ctx.save();
+
+          const xCenter = chart.getDatasetMeta(0).data[0].x;
+          const yCenter = chart.getDatasetMeta(0).data[0].y;
+
+          const fontSize = width / 15;
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.fillStyle = plugins.textColor || "gray";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(data.datasets[0].label, xCenter, yCenter);
         },
       };
 
       const config = {
-        type: "bar",
+        type: "doughnut",
         data: data,
         options: {
-          indexAxis: "y",
-          scales: {
-            y: {
-              beginAtZero: true,
+          plugins: {
+            textLabel: {
+              textColor: "blue",
             },
           },
-          plugins: {
-            verticalBackground: {},
-          },
         },
-        plugins: [verticalBackground],
+        plugins: [textLabel, sliceThickness],
       };
 
       const myChart = new Chart(document.getElementById("myChart"), config);

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Doughnut Slice Chart</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Chart with No Data Bars</title>
+    <link rel="stylesheet" href="../styles.css" />
   </head>
   <body>
     <div class="chartMenu">
       <p>Chart JS</p>
       <p>
-        <a href="index.html">Home</a>
+        <a href="../index.html">Home</a>
       </p>
     </div>
     <div class="chartCard">
@@ -27,7 +27,7 @@
         datasets: [
           {
             label: "# of Votes",
-            data: [12, 15, 3, 6, 9, 12],
+            data: [12, null, 3, null, 9, 3],
             backgroundColor: [
               "rgba(255, 99, 132, 0.2)",
               "rgba(54, 162, 235, 0.2)",
@@ -49,59 +49,60 @@
         ],
       };
 
-      const sliceThickness = {
-        id: "sliceThickness",
-        beforeDraw(chart, plugins) {
+      const noData = {
+        id: "noData",
+        afterDatasetsDraw: (chart, args, plugins) => {
           const {
             ctx,
             data,
             chartArea: { top, bottom, left, right, width, height },
+            scales: { x, y },
           } = chart;
 
           ctx.save();
+          const difference = x.max - x.min + 1;
+          const segment = width / difference;
 
-          data.datasets[0].data.forEach((thickness, index) => {
-            chart.getDatasetMeta(0).data[index].innerRadius = width / 3.5;
-            chart.getDatasetMeta(0).data[index].outerRadius =
-              width / 2.5 + thickness * 2;
+          data.datasets[0].data.forEach((datapoint, index) => {
+            const angle = Math.PI / 180;
+            ctx.translate(0, 0);
+
+            if (datapoint === null) {
+              ctx.fillStyle = "rgba(102, 102, 102, 1)";
+              ctx.fillRect(
+                x.getPixelForValue(index) - segment / 2,
+                top,
+                segment,
+                height,
+              );
+
+              ctx.rotate(90 * angle);
+              ctx.font = "bold 20px sans-serif";
+              ctx.fillStyle = "white";
+              ctx.fillText("No Data", height / 2, -x.getPixelForValue(index));
+
+              ctx.rotate(-90 * angle);
+              ctx.restore();
+            }
           });
         },
       };
 
-      const textLabel = {
-        id: "textLabel",
-        afterDatasetsDraw(chart, args, plugins) {
-          const {
-            ctx,
-            data,
-            chartArea: { top, bottom, left, right, width, height },
-          } = chart;
-
-          ctx.save();
-
-          const xCenter = chart.getDatasetMeta(0).data[0].x;
-          const yCenter = chart.getDatasetMeta(0).data[0].y;
-
-          const fontSize = width / 15;
-          ctx.font = `bold ${fontSize}px sans-serif`;
-          ctx.fillStyle = plugins.textColor || "gray";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(data.datasets[0].label, xCenter, yCenter);
-        },
-      };
-
       const config = {
-        type: "doughnut",
+        type: "bar",
         data: data,
         options: {
-          plugins: {
-            textLabel: {
-              textColor: "blue",
+          scales: {
+            x: {
+              min: 0,
+              max: 4,
+            },
+            y: {
+              beginAtZero: true,
             },
           },
         },
-        plugins: [textLabel, sliceThickness],
+        plugins: [noData],
       };
 
       const myChart = new Chart(document.getElementById("myChart"), config);
