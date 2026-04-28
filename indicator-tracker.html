@@ -62,7 +62,6 @@
         ],
       };
 
-      // statusChecker plugin block
       const statusChecker = {
         id: "statusChecker",
         beforeDatasetsDraw(chart, args, pluginsOptions) {
@@ -89,7 +88,6 @@
         },
       };
 
-      // config block
       const config = {
         type: "line",
         data: data,
@@ -103,7 +101,6 @@
         plugins: [statusChecker],
       };
 
-      // init render block
       const myChart = new Chart(document.getElementById("myChart"), config);
 
       function tracker(chart) {
