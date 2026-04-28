@@ -9,6 +9,9 @@
   <body>
     <div class="chartMenu">
       <p>Chart JS</p>
+      <p>
+        <a href="index.html">Home</a>
+      </p>
     </div>
     <div class="chartCard">
       <div class="chartBox">
@@ -19,6 +22,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="browser-data.js"></script>
     <script>
+      const coordinates = {
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+      };
+
       const data = {
         datasets: [
           {
@@ -39,14 +49,68 @@
         ],
       };
 
+      const resetButton = {
+        id: "resetButton",
+        beforeDraw(chart, args, options) {
+          if (chart.data.datasets[0].label !== "Browser Data Market Share") {
+            const {
+              ctx,
+              chartArea: { top, bottom, left, right, width, height },
+            } = chart;
+            ctx.save();
+
+            const text = "Back";
+            const thickBorder = 3;
+            const textWidth = ctx.measureText(text).width;
+            const padding = 10;
+            const paddingright = padding / 2;
+
+            ctx.fillStyle = "rgba(75, 192, 192, 0.2)";
+            ctx.fillRect(
+              right - (textWidth + 2 + padding),
+              5,
+              textWidth + padding,
+              20,
+            );
+
+            ctx.fillStyle = "#666";
+            ctx.font = "12px Arial";
+            ctx.fillText(text, right - (textWidth + 2 + paddingright), 15);
+
+            ctx.lineWidth = thickBorder;
+            ctx.strokeStyle = "rgba(75, 192, 192, 1)";
+            ctx.strokeRect(
+              right - (textWidth + 2 + padding),
+              5,
+              textWidth + padding,
+              20,
+            );
+
+            coordinates.top = 5 - thickBorder;
+            coordinates.bottom = 5 + 20 + thickBorder;
+            coordinates.left = right - (textWidth + 2 + padding);
+            coordinates.right = right;
+
+            ctx.restore();
+          }
+        },
+      };
+
       const config = {
         type: "bar",
         data: data,
         options: {
           onHover: (event, chartElement) => {
-            event.native.target.style.cursor = chartElement[0]
-              ? "pointer"
-              : "default";
+            if (
+              myChart.config.data.datasets[0].label ===
+              "Browser Data Market Share"
+            ) {
+              event.native.target.style.cursor = chartElement[0]
+                ? "pointer"
+                : "default";
+            } else {
+              event.native.target.style.cursor = "default";
+            }
           },
           parsing: {
             xAxisKey: "browser",
@@ -58,25 +122,13 @@
             },
           },
         },
+        plugins: [resetButton],
       };
 
       const ctx = document.getElementById("myChart");
-      const myChart = new Chart(document.getElementById("myChart"), config);
-
-      function clickHandler(click) {
-        const bar = myChart.getElementsAtEventForMode(
-          click,
-          "nearest",
-          { intersect: true },
-          true,
-        );
-        if (bar[0]) {
-          changeChart(bar[0].index);
-        }
-      }
+      const myChart = new Chart(ctx, config);
 
       function changeChart(browser) {
-        console.log(browser + "grabbed from the ClickHandler");
         myChart.config.options.parsing.xAxisKey = "versionData.version";
         myChart.config.options.parsing.yAxisKey = "versionData.users";
 
@@ -88,17 +140,99 @@
           return labels.version;
         });
 
+        myChart.config.data.labels = vLabel;
+        myChart.config.data.datasets[0].label = browserData[browser].browser;
+        myChart.config.data.datasets[0].data = vUsers;
         myChart.config.data.datasets[0].backgroundColor = vColor;
         myChart.config.data.datasets[0].borderColor = vColor;
-        myChart.config.data.datasets[0].data = vUsers;
-        myChart.config.data.datasets[0].label =
-          browserData[browser].browser + " Version Data Market Share";
-        myChart.config.data.labels = vLabel;
-
         myChart.update();
       }
 
+      function clickHandler(click) {
+        if (
+          myChart.config.data.datasets[0].label === "Browser Data Market Share"
+        ) {
+          const bar = myChart.getElementsAtEventForMode(
+            click,
+            "nearest",
+            { intersect: true },
+            true,
+          );
+          if (bar[0]) {
+            changeChart(bar[0].index);
+          }
+        }
+      }
+
       ctx.onclick = clickHandler;
+
+      function resetChart() {
+        myChart.config.options.parsing.xAxisKey = "browser";
+        myChart.config.options.parsing.yAxisKey = "marketshare";
+
+        const bColor = [];
+        const bMarketshare = [];
+        const bLabel = browserData.map((browser) => {
+          bMarketshare.push(browser.marketshare);
+          bColor.push(browser.color);
+          return browser.browser;
+        });
+
+        myChart.config.data.labels = bLabel;
+        myChart.config.data.datasets[0].label = "Browser Data Market Share";
+        myChart.config.data.datasets[0].data = bMarketshare;
+        myChart.config.data.datasets[0].backgroundColor = bColor;
+        myChart.config.data.datasets[0].borderColor = bColor;
+        myChart.update();
+      }
+
+      function mousemoveHandler(canvas, mousemove) {
+        const x = mousemove.offsetX;
+        const y = mousemove.offsetY;
+
+        if (
+          myChart.config.data.datasets[0].label !== "Browser Data Market Share"
+        ) {
+          if (
+            x > coordinates.left &&
+            x < coordinates.right &&
+            y > coordinates.top &&
+            y < coordinates.bottom
+          ) {
+            canvas.style.cursor = "pointer";
+          } else {
+            canvas.style.cursor = "default";
+          }
+        }
+      }
+
+      function clickButtonHandler(canvas, click) {
+        const x = click.offsetX;
+        const y = click.offsetY;
+
+        if (
+          myChart.config.data.datasets[0].label !== "Browser Data Market Share"
+        ) {
+          if (
+            x > coordinates.left &&
+            x < coordinates.right &&
+            y > coordinates.top &&
+            y < coordinates.bottom
+          ) {
+            resetChart();
+          }
+        }
+      }
+
+      ctx.addEventListener("mousemove", (e) => {
+        myChart.resize();
+        mousemoveHandler(ctx, e);
+      });
+
+      ctx.addEventListener("click", (e) => {
+        myChart.resize();
+        clickButtonHandler(ctx, e);
+      });
     </script>
   </body>
 </html>
