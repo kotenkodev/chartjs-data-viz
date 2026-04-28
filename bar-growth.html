@@ -72,6 +72,10 @@
             deltaPercentage.push(percentage.toFixed(1));
           }
 
+          if (chart._metasets[1].hidden) {
+            return;
+          }
+
           for (let a = 0; a < deltaPercentage.length; a++) {
             const start = chart._metasets[1]._parsed[a]._custom.start;
             const end = chart._metasets[1]._parsed[a]._custom.end;
@@ -87,6 +91,15 @@
               ctx.fillStyle = "black";
               ctx.fill();
               ctx.restore();
+
+              ctx.font = "10px Arial";
+              ctx.fillStyle = "green";
+              ctx.textAlign = "center";
+              ctx.fillText(
+                deltaPercentage[a] + "%",
+                centerX + 2.5,
+                centerY - 10,
+              );
             }
             if (end < start) {
               let yStart = a + 1;
@@ -101,6 +114,15 @@
               ctx.fillStyle = "black";
               ctx.fill();
               ctx.restore();
+
+              ctx.font = "10px Arial";
+              ctx.fillStyle = "red";
+              ctx.textAlign = "center";
+              ctx.fillText(
+                deltaPercentage[a] + "%",
+                centerX + 2.5,
+                centerY + 15,
+              );
             }
           }
         },
@@ -112,6 +134,7 @@
         options: {
           scales: {
             y: {
+              grace: "5%",
               beginAtZero: true,
             },
           },
