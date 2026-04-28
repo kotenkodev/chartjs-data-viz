@@ -68,11 +68,41 @@
             const basis = chart._metasets[0]._parsed[i].y;
             const delta = chart._metasets[0]._parsed[z].y;
             let percentage = (delta / basis) * 100;
-            console.log(percentage);
             percentage = percentage - 100;
             deltaPercentage.push(percentage.toFixed(1));
           }
-          console.log(deltaPercentage);
+
+          for (let a = 0; a < deltaPercentage.length; a++) {
+            const start = chart._metasets[1]._parsed[a]._custom.start;
+            const end = chart._metasets[1]._parsed[a]._custom.end;
+
+            if (end >= start) {
+              const centerX = chart.getDatasetMeta(1).data[a].x;
+              const centerY = chart.getDatasetMeta(1).data[a].y;
+
+              ctx.beginPath();
+              ctx.moveTo(centerX, centerY - 2);
+              ctx.lineTo(centerX - 5, centerY + 5);
+              ctx.lineTo(centerX + 5, centerY + 5);
+              ctx.fillStyle = "black";
+              ctx.fill();
+              ctx.restore();
+            }
+            if (end < start) {
+              let yStart = a + 1;
+
+              const centerX = chart.getDatasetMeta(1).data[a].x;
+              const centerY = chart.getDatasetMeta(0).data[yStart].y;
+
+              ctx.beginPath();
+              ctx.moveTo(centerX, centerY + 3);
+              ctx.lineTo(centerX - 5, centerY - 5);
+              ctx.lineTo(centerX + 5, centerY - 5);
+              ctx.fillStyle = "black";
+              ctx.fill();
+              ctx.restore();
+            }
+          }
         },
       };
 
